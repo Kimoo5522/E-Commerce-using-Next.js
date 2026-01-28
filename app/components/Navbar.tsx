@@ -1,0 +1,65 @@
+import Image from "next/image";
+import Link from "next/link";
+import SearchBar from "./SearchBar";
+import NavIcons from "./NavIcons";
+
+const Navbar = () => {
+  return (
+    <div className="px-4 md:px-8 xl:px-14 bg-white sticky top-0 z-1000">
+      {/* Mobile */}
+      <div className="h-20 flex justify-between items-center md:hidden">
+        <Image
+          src="/menu111.png"
+          alt=""
+          height={22}
+          width={22}
+          className="cursor-pointer"
+        ></Image>
+
+        <div className="cursor-pointer">
+          <Link href="/" className="flex gap-2 ">
+            <Image
+              src="/logo.svg"
+              alt="site-logo"
+              width={32}
+              height={32}
+              className=""
+            />
+            <div className="text-2xl tracking-wide">LAMA</div>
+          </Link>
+        </div>
+
+        <div className="cursor-pointer flex items-center justify-center gap-1">
+          <Image src="/cart_icon.svg" alt="" width={33} height={33} />
+          <div className="h-7 w-7 rounded-full bg-green-500 text-white flex justify-center items-center">
+            2
+          </div>
+        </div>
+      </div>
+
+      {/* Bigger Screens */}
+      <div className="hidden md:flex items-center justify-center h-20 gap-4">
+        {/* Left */}
+        <div className="w-1/2 cursor-pointer flex justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2">
+            <Image src="/logo.svg" alt="logo" width={40} height={40} />
+            <div className="text-2xl tracking-wide">LAMA</div>
+          </Link>
+          <SearchBar />
+        </div>
+
+        {/* Right */}
+        <div className="w-1/2 flex justify-between items-center">
+          <div className="flex gap-14 text-gray-600 text-lg">
+            <Link href="/">Home</Link>
+            <Link href="/blog">Blog</Link>
+            <Link href="/products">Products</Link>
+          </div>
+          <NavIcons />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Navbar;
