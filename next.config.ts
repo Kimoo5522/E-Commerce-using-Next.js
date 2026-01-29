@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
       },
     ],
+
+    domains: ["files.stripe.com"],
   },
 };
 

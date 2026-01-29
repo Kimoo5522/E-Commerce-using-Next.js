@@ -1,34 +1,25 @@
-// import { useContext, useEffect } from "react";
 import { Suspense } from "react";
 import Categories from "./components/Categories";
 import NewArrivals from "./components/NewArrivals";
 import ProductList from "./components/ProductList";
 import Slider from "./components/Slider";
-// import { wixClientServer } from "./lib/wixClientServer";
-// import { useWixClient } from "./hooks/useWixClient";
+import {stripe} from "./lib/stripe"
+
 
 const HomePage = async () => {
-  // const wixClient = useWixClient();
+  const products = await stripe.products.list({
+    expand: ["data.default_price"],
+    limit: 5,
+  });
 
-  // useEffect(() => {
-  //   const getProducts = async () => {
-  //     const res = await wixClient.products.queryProducts().find();
-  //     console.log(res);
-  //   };
-
-  //   getProducts();
-  // }, [wixClient]);
-
+  
   return (
     <div className="">
       <Slider />
       <div className="mt-24 px-4 md:px8 lg:px-16 xl:px-32 2xl:px-64">
         <h1 className="text-2xl">Featured Products</h1>
         <Suspense fallback={"loading"}>
-          <ProductList
-            categoryId={process.env.FEATURED_PRODUCTS_CATEGORY_ID!}
-            limit={4}
-          />
+          <ProductList />
         </Suspense>
       </div>
 
