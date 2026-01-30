@@ -17,10 +17,10 @@ const Add = () => {
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full mt-2">
       <h3 className="font-semibold my-2">Choose a Quantity</h3>
 
-      <div className="flex justify-between items-center gap-4">
+      <div className="flex justify-between items-center gap-4 ">
         {/* Left side - Quantity and Stock info */}
         <div className="flex items-center gap-3">
           <div className="flex justify-between items-center bg-gray-300 w-28 rounded-3xl px-4 py-1">

@@ -8,7 +8,7 @@ import { stripe } from "./lib/stripe";
 const HomePage = async () => {
   const products = await stripe.products.list({
     expand: ["data.default_price"],
-    limit: 7,
+    limit: 20,
   });
 
   return (
@@ -26,13 +26,13 @@ const HomePage = async () => {
           Categories
         </h1>
         <Suspense fallback={"loading"}>
-          <Categories />
+          <Categories products={products.data}/>
         </Suspense>
       </div>
 
       <div className="mt-24 px-4 md:px8 lg:px-16 xl:px-32 2xl:px-64">
-        <h1 className="">New Arrivals</h1>
-        <NewArrivals />
+        <h1 className="text-2xl">New Arrivals</h1>
+        <NewArrivals products={products.data}/>
       </div>
     </div>
   );

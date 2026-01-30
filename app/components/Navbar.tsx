@@ -52,7 +52,7 @@ const Navbar = () => {
         <div className="w-1/2 flex justify-between items-center">
           <div className="flex gap-14 text-gray-600 text-lg">
             <Link href="/">Home</Link>
-            <Link href="/blog">Blog</Link>
+            <Link href="/NewArrivals">New Arrivals</Link>
             <Link href="/products">Products</Link>
           </div>
           <NavIcons />
