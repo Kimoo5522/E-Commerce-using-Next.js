@@ -52,7 +52,7 @@ const ProductDetails = ({ product }: Props) => {
             src={product.images[0]}
             alt={product.name}
             width={400}
-            height={400}
+            height={100}
             className=""
           />
         </div>
@@ -61,28 +61,28 @@ const ProductDetails = ({ product }: Props) => {
           <Image
             src={product.images[0]}
             alt=""
-            width={77}
+            width={76}
             height={40}
             className=""
           />
           <Image
             src={product.images[0]}
             alt=""
-            width={77}
+            width={76}
             height={40}
             className=""
           />
           <Image
             src={product.images[0]}
             alt=""
-            width={77}
+            width={76}
             height={40}
             className=""
           />
           <Image
             src={product.images[0]}
             alt=""
-            width={77}
+            width={76}
             height={40}
             className=""
           />

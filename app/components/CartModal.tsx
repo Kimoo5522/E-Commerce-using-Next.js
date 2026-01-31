@@ -1,11 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useCartStore } from "@/app/store/cart-store";
 
 const CartModal = () => {
   const { items, removeItem } = useCartStore();
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
 
   const total = items.reduce((sum, item) => {
     return sum + parseFloat(item.price) * item.quantity;
@@ -13,6 +16,34 @@ const CartModal = () => {
 
   const handleRemove = (id: string) => {
     removeItem(id);
+  };
+
+  const handleCheckout = async () => {
+    if (items.length === 0) return;
+
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ items }),
+      });
+
+      const data = await response.json();
+
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        console.error("Failed to create checkout session");
+      }
+    } catch (error) {
+      console.error("Checkout error:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -73,8 +104,12 @@ const CartModal = () => {
           </p>
 
           <div className="flex gap-3 justify-center items-center pb-4 px-5">
-            <button className="w-35 h-8 cursor-pointer rounded-md bg-white ring-1 hover:bg-blue-500 hover:text-gray-50">
-              Checkout
+            <button
+              onClick={handleCheckout}
+              disabled={isLoading || items.length === 0}
+              className="w-35 h-8 cursor-pointer rounded-md bg-white ring-1 hover:bg-blue-500 hover:text-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? "Loading..." : "Checkout"}
             </button>
           </div>
         </div>

@@ -12,8 +12,8 @@ const page = async ({params,}: {
   });
 
   return (
-    <div className="px-2 sm:px-4 lg:px-8 xl:px-32 mb-24 flex flex-col">
-      <h1 className="text-xl font-bold">All Products</h1>
+    <div className="px-2 sm:px-4 lg:px-8 xl:px-32 mb-28 mt-8 flex flex-col">
+      <h1 className="text-2xl">All Products</h1>
 
       <div className="grid grid-cols-1 gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-4">
         {products.data.map((product) => {
