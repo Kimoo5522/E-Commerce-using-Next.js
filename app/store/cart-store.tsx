@@ -12,6 +12,7 @@ export interface CartItem {
 interface CartStore {
   items: CartItem[];
   addItem: (item: CartItem) => void;
+  removeItem: (id: string) => void;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -34,6 +35,10 @@ export const useCartStore = create<CartStore>()(
 
           return { items: [...state.items, item] };
         }),
+      removeItem: (id) =>
+        set((state) => ({
+          items: state.items.filter((i) => i.id !== id),
+        })),
     }),
     { name: "cart" },
   ),

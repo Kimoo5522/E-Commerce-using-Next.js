@@ -41,7 +41,6 @@ const ProductDetails = ({ product }: Props) => {
     };
 
     addItem(item);
-    alert("Item added to cart!");
   };
 
   return (
@@ -147,7 +146,7 @@ const ProductDetails = ({ product }: Props) => {
                 <div className="font-sm">
                   only{" "}
                   <span className="text-orange-400 font-semibold">
-                    {stock} items 
+                    {stock} items
                   </span>{" "}
                   left!
                 </div>

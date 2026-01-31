@@ -1,20 +1,34 @@
 import React, { Suspense } from "react";
 import ProductList from "../components/ProductList";
-import { wixClientServer } from "../lib/wixClientServer";
+import { stripe } from "../lib/stripe";
 
 const ListPage = async ({ searchParams }: { searchParams: any }) => {
-  const wixClient = await wixClientServer();
+  // Get the category filter from searchParams
+  const categoryFilter = searchParams.cat || "all-products";
 
-  // Get the category slug from searchParams
-  const categorySlug = searchParams.cat || "all-products";
+  // Fetch all products from Stripe
+  const products = await stripe.products.list({
+    expand: ["data.default_price"],
+    limit: 20,
+  });
+
+  // Filter products by category if specified
+  let filteredProducts = products.data;
+  if (categoryFilter !== "all-products") {
+    filteredProducts = products.data.filter(
+      (product) =>
+        product.metadata?.category?.toLowerCase() ===
+        categoryFilter.toLowerCase(),
+    );
+  }
 
   return (
-    <div>
-      <h1 className="mt-12 text-xl font-semibold">Shoes for you</h1>
+    <div className="px-4 md:px8 lg:px-16 xl:px-32 2xl:px-64">
+      <h1 className="mt-12 text-2xl font-semibold">
+        {categoryFilter === "all-products" ? "All Products" : categoryFilter}
+      </h1>
       <Suspense fallback={"loading..."}>
-        <ProductList
-          categoryId={categorySlug === "all-products" ? "" : categorySlug}
-        />
+        <ProductList products={filteredProducts} />
       </Suspense>
     </div>
   );

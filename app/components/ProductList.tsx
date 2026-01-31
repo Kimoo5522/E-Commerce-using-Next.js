@@ -1,12 +1,38 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Stripe } from "stripe";
+import { useCartStore, CartItem } from "@/app/store/cart-store";
 
 interface Props {
   products: Stripe.Product[];
 }
 
 const ProductList = ({ products }: Props) => {
+  const { addItem } = useCartStore();
+
+  const handleAddToCart = (e: React.MouseEvent, product: Stripe.Product) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const price = product.default_price as Stripe.Price | null;
+    const priceAmount =
+      price && price.unit_amount
+        ? (price.unit_amount / 100).toFixed(2)
+        : "0.00";
+
+    const item: CartItem = {
+      id: product.id,
+      name: product.name || "Unknown Product",
+      price: priceAmount,
+      imageUrl: product.images[0] || null,
+      quantity: 1,
+    };
+
+    addItem(item);
+  };
+
   return (
     <div className="mt-12 flex gap-x-8 overflow-x-auto scrollbar-hide pb-4">
       {products.map((product) => {
@@ -51,7 +77,10 @@ const ProductList = ({ products }: Props) => {
                   {product.description}
                 </p>
               )}
-              <button className="text-sm mt-4 mx-0.5 p-1 bg-blue-500 text-white rounded-md hover:bg-blue-600 hover:text-white cursor-pointer">
+              <button
+                onClick={(e) => handleAddToCart(e, product)}
+                className="text-sm mt-4 mx-0.5 p-1 bg-blue-500 text-white rounded-md hover:bg-blue-600 hover:text-white cursor-pointer"
+              >
                 Add to cart
               </button>
             </div>
