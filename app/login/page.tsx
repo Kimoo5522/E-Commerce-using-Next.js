@@ -9,11 +9,12 @@ const Login = () => {
     password: string;
   }
 
-  const { register, handleSubmit, formState } = useForm<FormInput>();
+  const { register, handleSubmit, formState, reset } = useForm<FormInput>();
   const { errors } = formState;
 
   const onSubmit = (data: FormInput) => {
     console.log("Form Submitted", data);
+    reset();
   };
 
   return (
@@ -43,7 +44,9 @@ const Login = () => {
               },
             })}
           />
-          {errors.email && <p className="text-red-500">{errors.email?.message}</p>}
+          {errors.email && (
+            <p className="text-red-500">{errors.email?.message}</p>
+          )}
         </div>
 
         <div className="flex flex-col mb-4">
@@ -76,7 +79,7 @@ const Login = () => {
 
         <div>
           Don&apos;t have an account? &nbsp;
-          <Link href="/login/register-page" className="hover:text-blue-500">
+          <Link href="/register" className="hover:text-blue-500">
             Register
           </Link>
         </div>

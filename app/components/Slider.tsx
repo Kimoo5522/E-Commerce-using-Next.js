@@ -1,5 +1,5 @@
 "use client";
-// import React, { useEffect } from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
@@ -31,13 +31,13 @@ const slides = [
 const Slider = () => {
   const [current, setCurrent] = useState(0);
 
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     setCurrent((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-  //   }, 3000);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrent((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+    }, 3000);
 
-  //   return () => clearInterval(interval);
-  // }, []);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="relative w-full h-[calc(100vh-80px)] overflow-hidden">
@@ -64,7 +64,7 @@ const Slider = () => {
             <div className="absolute inset-0 flex flex-col gap-8 items-center justify-center">
               <div className="text-xl">{slide.description}</div>
               <div className="text-4xl font-bold">{slide.title}</div>
-              <Link href={slide.href}>
+              <Link href="/products">
                 <button className="w-30 h-10 cursor-pointer bg-black hover:bg-white hover:text-black hover:ring-1 text-white rounded-md">
                   Shop Now
                 </button>
