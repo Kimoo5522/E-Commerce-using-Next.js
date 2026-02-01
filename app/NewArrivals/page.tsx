@@ -3,19 +3,28 @@ import Link from "next/link";
 import Image from "next/image";
 import Stripe from "stripe";
 
-const page = async ({params,}: {
-  params: {id: string};
-}) => {
+const page = async ({ params }: { params: { id: string } }) => {
   const products = await stripe.products.list({
     expand: ["data.default_price"],
     limit: 20,
   });
 
   return (
-    <div className="px-2 sm:px-4 lg:px-8 xl:px-32 mb-36 mt-8 flex flex-col ">
-      <h1 className="text-2xl ">New Arrivals</h1>
+    <div className="px-2 sm:px-4 lg:px-8 xl:px-32 mb-36 flex flex-col">
+      <div className="relative w-full">
+        <h1 className="absolute left-8 top-1/2 -translate-y-1/2 text-4xl font-bold text-white z-10">
+          New Arrivals Collection
+        </h1>
+        <Image
+          src="/slider3.jpg"
+          alt=""
+          width={1600}
+          height={400}
+          className="object-cover object-right w-full h-75 sm:h-100"
+        />
+      </div>
 
-      <div className="grid grid-cols-1 gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 mt-8 sm:grid-cols-2 lg:grid-cols-4 px-4">
         {products.data.map((product) => {
           const price = product.default_price as Stripe.Price | null;
           const mainImage = product.images[0] || "/product.webp";
