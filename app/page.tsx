@@ -3,13 +3,10 @@ import Categories from "./components/Categories";
 import NewArrivals from "./components/NewArrivals";
 import ProductList from "./components/ProductList";
 import Slider from "./components/Slider";
-import { stripe } from "./lib/stripe";
+import { getProducts } from "./lib/getProducts";
 
 const HomePage = async () => {
-  const products = await stripe.products.list({
-    expand: ["data.default_price"],
-    limit: 20,
-  });
+  const products = await getProducts(20);
 
   return (
     <div className="">
@@ -17,7 +14,7 @@ const HomePage = async () => {
       <div className="mt-24 px-4 md:px8 lg:px-16 xl:px-32 2xl:px-64">
         <h1 className="text-2xl">Featured Products</h1>
         <Suspense fallback={"loading"}>
-          <ProductList products={products.data} />
+          <ProductList products={products} />
         </Suspense>
       </div>
 
@@ -26,13 +23,13 @@ const HomePage = async () => {
           Categories
         </h1>
         <Suspense fallback={"loading"}>
-          <Categories products={products.data}/>
+          <Categories products={products} />
         </Suspense>
       </div>
 
       <div className="mt-24 px-4 md:px8 lg:px-16 xl:px-32 2xl:px-64">
         <h1 className="text-2xl">New Arrivals</h1>
-        <NewArrivals products={products.data}/>
+        <NewArrivals products={products} />
       </div>
     </div>
   );

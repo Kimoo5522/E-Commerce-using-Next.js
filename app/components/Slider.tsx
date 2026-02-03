@@ -63,7 +63,7 @@ const Slider = () => {
             {/* Description Section */}
             <div className="absolute inset-0 flex flex-col gap-8 items-center justify-center">
               <div className="text-xl">{slide.description}</div>
-              <div className="text-4xl font-bold">{slide.title}</div>
+              <div className="text-4xl font-bold text-center">{slide.title}</div>
               <Link href="/products">
                 <button className="w-30 h-10 cursor-pointer bg-black hover:bg-white hover:text-black hover:ring-1 text-white rounded-md">
                   Shop Now

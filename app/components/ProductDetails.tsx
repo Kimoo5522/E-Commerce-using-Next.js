@@ -1,19 +1,18 @@
 "use client";
-
 import React, { useState } from "react";
 import Image from "next/image";
-import Stripe from "stripe";
 import { useCartStore, CartItem } from "@/app/store/cart-store";
+import { Product } from "@/app/lib/getProducts";
 
 interface Props {
-  product: Stripe.Product;
+  product: Product;
 }
 
 const ProductDetails = ({ product }: Props) => {
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const { items, addItem } = useCartStore();
-  const cartItem = items.find((item) => item.id === product.id);
+  const cartItem = items.find((item) => item.id === product.id.toString());
 
   const stock = 4;
   const handleQuantity = (type: "i" | "d") => {
@@ -26,15 +25,11 @@ const ProductDetails = ({ product }: Props) => {
   };
 
   const handleAddToCart = () => {
-    const price = product.default_price as Stripe.Price;
-    const priceAmount =
-      typeof price.unit_amount === "number"
-        ? (price.unit_amount / 100).toFixed(2)
-        : "0.00";
+    const priceAmount = product.price.toFixed(2);
 
     const item: CartItem = {
-      id: product.id,
-      name: product.name,
+      id: product.id.toString(),
+      name: product.title,
       price: priceAmount,
       imageUrl: product.images[0] || null,
       quantity: quantity,
@@ -47,40 +42,40 @@ const ProductDetails = ({ product }: Props) => {
     <div className="flex flex-col sm:flex-row sm:gap-8 sm:px-32 mb-24">
       {/* Image Section */}
       <div className="flex flex-col gap-2">
-        <div className="w-full mb-4">
+        <div className="w-full mb-4 ">
           <Image
-            src={product.images[0]}
-            alt={product.name}
+            src={product.images[0] || "/product.webp"}
+            alt={product.title}
             width={400}
             height={100}
-            className=""
+            className="max-sm:m-auto"
           />
         </div>
 
-        <div className="flex gap-1 sm:gap-8 cursor-pointer mb-4">
+        <div className="grid grid-cols-4 max-sm:m-auto gap-8 cursor-pointer mb-4">
           <Image
-            src={product.images[0]}
+            src={product.images[0] || "/"}
             alt=""
             width={76}
             height={40}
             className=""
           />
           <Image
-            src={product.images[0]}
+            src={product.images[1] || "/"}
             alt=""
             width={76}
             height={40}
             className=""
           />
           <Image
-            src={product.images[0]}
+            src={product.images[0] || "/"}
             alt=""
             width={76}
             height={40}
             className=""
           />
           <Image
-            src={product.images[0]}
+            src={product.images[1] || "/"}
             alt=""
             width={76}
             height={40}
@@ -90,15 +85,9 @@ const ProductDetails = ({ product }: Props) => {
       </div>
 
       {/* Text Section */}
-      <div className="p-4 w-1/2">
-        <h1 className="text-xl font-semibold mb-2">{product.name}</h1>
-        <p className="font-semibold mb-2">
-          $
-          {typeof product.default_price !== "string" &&
-          product.default_price?.unit_amount
-            ? (product.default_price.unit_amount / 100).toFixed(2)
-            : "0.00"}
-        </p>
+      <div className="p-4 md:w-1/2">
+        <h1 className="text-xl font-semibold mb-2 max-sm:mt-8">{product.title}</h1>
+        <p className="font-semibold mb-2">${product.price.toString()}</p>
         <div className="flex gap-2 justify-between flex-wrap">
           <div>
             <p className="mr-4">Size:</p>

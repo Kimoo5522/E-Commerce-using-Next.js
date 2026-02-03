@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import SearchBar from "./SearchBar";
+// import SearchBar from "./SearchBar";
 import NavIcons from "./NavIcons";
 
 const Navbar = () => {
@@ -45,7 +45,7 @@ const Navbar = () => {
             <Image src="/logo.svg" alt="logo" width={40} height={40} />
             <div className="text-2xl tracking-wide">LAMA</div>
           </Link>
-          <SearchBar />
+          {/* <SearchBar /> */}
         </div>
 
         {/* Right */}

@@ -49,7 +49,7 @@ const Footer = () => {
         </div>
       </div>
       {/* Bottom Side */}
-      <div className="bg-white w-full h-20 flex gap-4 xl:justify-around py-8">
+      <div className="bg-white w-full h-20 flex flex-col gap-2 items-center xl:flex-row xl:gap-4 xl:justify-around py-8">
 
           <div className="text-gray-500">
             165-179 Forster Road City of Monash, Melbourne, Australia

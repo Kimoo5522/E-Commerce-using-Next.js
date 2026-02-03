@@ -1,13 +1,9 @@
-import { stripe } from "../lib/stripe";
 import Link from "next/link";
 import Image from "next/image";
-import Stripe from "stripe";
+import { getProducts, Product } from "../lib/getProducts";
 
-const page = async ({ params }: { params: { id: string } }) => {
-  const products = await stripe.products.list({
-    expand: ["data.default_price"],
-    limit: 20,
-  });
+const page = async () => {
+  const products = await getProducts(20);
 
   return (
     <div className="px-2 sm:px-4 lg:px-8 xl:px-32 mb-36 flex flex-col">
@@ -25,8 +21,7 @@ const page = async ({ params }: { params: { id: string } }) => {
       </div>
 
       <div className="grid grid-cols-1 gap-4 mt-8 sm:grid-cols-2 lg:grid-cols-4 px-4">
-        {products.data.map((product) => {
-          const price = product.default_price as Stripe.Price | null;
+        {products.map((product: Product) => {
           const mainImage = product.images[0] || "/product.webp";
           const secondImage = product.images[1] || mainImage;
 
@@ -39,14 +34,14 @@ const page = async ({ params }: { params: { id: string } }) => {
               <div className="relative w-full h-80">
                 <Image
                   src={mainImage}
-                  alt={product.name || "Product image"}
+                  alt={product.title || "Product image"}
                   fill
                   sizes="25vw"
                   className="absolute object-cover rounded-md z-10 hover:opacity-0 transition-opacity ease duration-500"
                 />
                 <Image
                   src={secondImage}
-                  alt={`${product.name} hover image` || "Product image 2"}
+                  alt={`${product.title} hover image` || "Product image 2"}
                   fill
                   sizes="25vw"
                   className="absolute object-cover rounded-md"
@@ -55,12 +50,9 @@ const page = async ({ params }: { params: { id: string } }) => {
 
               <div className="flex flex-col">
                 <div className="flex justify-between">
-                  <span className="font-medium">{product.name}</span>
+                  <span className="font-medium">{product.title}</span>
                   <span className="font-semibold text-sm">
-                    $
-                    {price && price.unit_amount
-                      ? price.unit_amount / 100
-                      : "0.00"}
+                    ${product.price.toString()}
                   </span>
                 </div>
                 {product.description && (

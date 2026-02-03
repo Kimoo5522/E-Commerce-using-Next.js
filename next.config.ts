@@ -6,19 +6,35 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "static.wixstatic.com",
+        hostname: "api.escuelajs.co",
+        port: "",
+        pathname: "/api/v1/**",
       },
       {
         protocol: "https",
-        hostname: "*.wixstatic.com",
+        hostname: "i.imgur.com",
+        port: "",
+        pathname: "/**",
       },
       {
         protocol: "https",
-        hostname: "images.unsplash.com",
+        hostname: "pravatar.cc",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "placehold.co",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "placeimg.com",
+        port: "",
+        pathname: "/**",
       },
     ],
-
-    domains: ["files.stripe.com"],
   },
 };
 
