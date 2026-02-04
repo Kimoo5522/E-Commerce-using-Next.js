@@ -55,11 +55,13 @@ const page = async () => {
                     ${product.price.toString()}
                   </span>
                 </div>
+
                 {product.description && (
                   <p className="text-sm text-gray-500 line-clamp-2">
                     {product.description}
                   </p>
                 )}
+                
                 <button className="text-sm mt-4 mx-0.5 p-1 bg-blue-500 text-white rounded-md hover:bg-blue-600 hover:text-white cursor-pointer">
                   Add to cart
                 </button>

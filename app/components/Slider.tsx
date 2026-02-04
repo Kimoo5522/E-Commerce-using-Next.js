@@ -51,7 +51,7 @@ const Slider = () => {
         {slides.map((slide) => (
           <div key={slide.id} className="w-full h-full shrink-0 relative">
             {/* Image Section */}
-            <div className="w-full h-full">
+            <div className="relative w-full h-full">
               <Image
                 src={slide.src}
                 alt=""

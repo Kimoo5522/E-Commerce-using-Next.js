@@ -1,20 +1,34 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { useAuth } from "@/app/store/auth-context";
 
 const Login = () => {
+  const router = useRouter();
+  const { login } = useAuth();
+
   interface FormInput {
     email: string;
     password: string;
   }
 
-  const { register, handleSubmit, formState, reset } = useForm<FormInput>();
-  const { errors } = formState;
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setError,
+  } = useForm<FormInput>();
 
   const onSubmit = (data: FormInput) => {
-    console.log("Form Submitted", data);
-    reset();
+    const success = login(data.email, data.password);
+    if (success) {
+      router.push("/");
+    } else {
+      setError("email", { message: "Invalid email or password" });
+      setError("password", { message: "Invalid email or password" });
+    }
   };
 
   return (
@@ -57,7 +71,6 @@ const Login = () => {
             type="password"
             id="password"
             className="outline-0 pl-2 ring-1 ring-gray-300 mb-0.5 rounded-md h-8"
-            autoFocus
             {...register("password", {
               required: "Password is required!",
               minLength: {

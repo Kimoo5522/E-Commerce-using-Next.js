@@ -11,9 +11,9 @@ const Navbar = () => {
         <Image
           src="/menu111.png"
           alt=""
-          height={22}
           width={22}
-          className="cursor-pointer"
+          height={22}
+          className="w-8 h-8 cursor-pointer"
         ></Image>
 
         <div className="cursor-pointer">

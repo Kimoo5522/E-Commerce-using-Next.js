@@ -1,9 +1,14 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { useAuth } from "@/app/store/auth-context";
 
 const Register = () => {
+  const router = useRouter();
+  const { register: registerUser } = useAuth();
+
   interface FormInput {
     name: string;
     email: string;
@@ -11,15 +16,23 @@ const Register = () => {
     confirmPassword: string;
   }
 
-  const { register, handleSubmit, watch, formState, reset } =
-    useForm<FormInput>();
-  const { errors } = formState;
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<FormInput>();
 
   const password = watch("password");
 
   const onSubmit = (data: FormInput) => {
-    console.log("Form Submitted", data);
-    reset();
+    const user = {
+      name: data.name,
+      email: data.email,
+      password: data.password,
+    };
+    registerUser(user);
+    router.push("/login");
   };
 
   return (
@@ -40,7 +53,6 @@ const Register = () => {
             type="text"
             id="name"
             className="outline-0 pl-2 ring-1 ring-gray-300 mb-0.5 rounded-md h-8"
-            autoFocus
             {...register("name", {
               required: "Name is required!",
             })}
