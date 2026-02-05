@@ -1,77 +1,9 @@
-import Link from "next/link";
-import Image from "next/image";
-import { getProducts, Product } from "../lib/getProducts";
+import { getProducts } from "../lib/getProducts";
+import NewArrivalsClient from "./NewArrivalsClient";
 
-const page = async () => {
+const NewArrivalsPageWrapper = async () => {
   const products = await getProducts(20);
-
-  return (
-    <div className="px-2 sm:px-4 lg:px-8 xl:px-32 mb-36 flex flex-col">
-      <div className="relative w-full">
-        <h1 className="absolute left-8 top-1/2 -translate-y-1/2 text-4xl font-bold text-white z-10">
-          New Arrivals Collection
-        </h1>
-        <Image
-          src="/slider3.jpg"
-          alt=""
-          width={1600}
-          height={400}
-          className="object-cover object-right w-full h-75 sm:h-100"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 mt-8 sm:grid-cols-2 lg:grid-cols-4 px-4">
-        {products.map((product: Product) => {
-          const mainImage = product.images[0] || "/product.webp";
-          const secondImage = product.images[1] || mainImage;
-
-          return (
-            <Link
-              href={`/products/${product.id}`}
-              key={product.id}
-              className="flex flex-col gap-4"
-            >
-              <div className="relative w-full h-80">
-                <Image
-                  src={mainImage}
-                  alt={product.title || "Product image"}
-                  fill
-                  sizes="25vw"
-                  className="absolute object-cover rounded-md z-10 hover:opacity-0 transition-opacity ease duration-500"
-                />
-                <Image
-                  src={secondImage}
-                  alt={`${product.title} hover image` || "Product image 2"}
-                  fill
-                  sizes="25vw"
-                  className="absolute object-cover rounded-md"
-                />
-              </div>
-
-              <div className="flex flex-col">
-                <div className="flex justify-between">
-                  <span className="font-medium">{product.title}</span>
-                  <span className="font-semibold text-sm">
-                    ${product.price.toString()}
-                  </span>
-                </div>
-
-                {product.description && (
-                  <p className="text-sm text-gray-500 line-clamp-2">
-                    {product.description}
-                  </p>
-                )}
-                
-                <button className="text-sm mt-4 mx-0.5 p-1 bg-blue-500 text-white rounded-md hover:bg-blue-600 hover:text-white cursor-pointer">
-                  Add to cart
-                </button>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-    </div>
-  );
+  return <NewArrivalsClient products={products} />;
 };
 
-export default page;
+export default NewArrivalsPageWrapper;

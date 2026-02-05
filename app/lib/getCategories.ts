@@ -16,7 +16,15 @@ export async function getCategories(limit = 10): Promise<ProductCategory[]> {
   if (!res.ok) {
     throw new Error("Failed to fetch categories");
   }
-  return await res.json();
+
+  const categories = await res.json();
+
+  // Filter out test/placeholder categories
+  return categories.filter((cat: ProductCategory) => {
+    const name = cat.name?.toLowerCase() || "";
+    // Exclude categories with "category_" prefix (like category_A, category_B) or generic "string"
+    return !name.startsWith("category_") && name !== "string";
+  });
 }
 
 export async function getCategoryById(id: number): Promise<ProductCategory> {

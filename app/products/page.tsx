@@ -6,6 +6,7 @@ import { getProducts, Product } from "../lib/getProducts";
 import {
   getCategories,
   getProductsByCategory,
+  getCategoryById,
   ProductCategory,
 } from "../lib/getCategories";
 
@@ -21,27 +22,50 @@ const ProductsPage = ({ searchParams }: PageProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [categoryName, setCategoryName] = useState("All Products");
+  const [isFromHomeCategory, setIsFromHomeCategory] = useState(false);
+  const [resolvedCategory, setResolvedCategory] = useState<string | undefined>(
+    undefined,
+  );
   const initialDisplayCount = 8;
 
-  // Fetch categories on mount
+  // Resolve search params and check if user came from home page with a specific category
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const cats = await getCategories(20);
-        setCategories(cats);
-      } catch (error) {
-        console.error("Failed to fetch categories:", error);
+    const resolveParams = async () => {
+      const params = await searchParams;
+      setResolvedCategory(params.category);
+
+      if (params.category) {
+        setIsFromHomeCategory(true);
+        const categoryId = parseInt(params.category, 10);
+        if (!isNaN(categoryId)) {
+          setSelectedCategory(categoryId);
+          // Fetch category name
+          const fetchCategoryName = async () => {
+            try {
+              const cat = await getCategoryById(categoryId);
+              setCategoryName(cat.name || "Category");
+            } catch (error) {
+              console.error("Failed to fetch category name:", error);
+              setCategoryName("Category");
+            }
+          };
+          fetchCategoryName();
+        }
       }
     };
-    fetchCategories();
-  }, []);
+    resolveParams();
+  }, [searchParams]);
 
   // Fetch products based on selected category
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
-      if (selectedCategory) {
-        const categoryProducts = await getProductsByCategory(selectedCategory);
+      // Get fresh selectedCategory from state directly
+      const currentCategory = parseInt(resolvedCategory || "", 10);
+
+      if (!isNaN(currentCategory) && currentCategory > 0) {
+        const categoryProducts = await getProductsByCategory(currentCategory);
         setProducts(categoryProducts);
       } else {
         const allProducts = await getProducts(50);
@@ -52,11 +76,11 @@ const ProductsPage = ({ searchParams }: PageProps) => {
     } finally {
       setLoading(false);
     }
-  }, [selectedCategory]);
+  }, [resolvedCategory]);
 
   useEffect(() => {
     fetchProducts();
-  }, [fetchProducts]);
+  }, [fetchProducts, resolvedCategory]);
 
   // Handle category selection
   const handleCategorySelect = (categoryId: number | null, name: string) => {
@@ -141,7 +165,7 @@ const ProductsPage = ({ searchParams }: PageProps) => {
   if (loading) {
     return (
       <div className="px-2 sm:px-4 lg:px-8 xl:px-32 mb-36 mt-8 flex flex-col">
-        <h1 className="text-2xl font-bold mb-6">All Products</h1>
+        <h1 className="text-2xl font-bold mb-6">{categoryName}</h1>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from({ length: 8 }).map((_, index) => (
             <div key={index} className="animate-pulse">
@@ -160,34 +184,26 @@ const ProductsPage = ({ searchParams }: PageProps) => {
       {/* Page Title */}
       <h1 className="text-2xl font-bold mb-6">{categoryName}</h1>
 
-      {/* Category Filter Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-4 mb-6 scrollbar-hide">
-        <button
-          onClick={() => handleCategorySelect(null, "All Products")}
-          className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-            selectedCategory === null
-              ? "bg-blue-500 text-white"
-              : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-          }`}
-        >
-          All Products
-        </button>
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            onClick={() =>
-              handleCategorySelect(category.id, category.name || "Category")
-            }
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors capitalize ${
-              selectedCategory === category.id
-                ? "bg-blue-500 text-white"
-                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-            }`}
-          >
-            {category.name || "Unnamed"}
-          </button>
-        ))}
-      </div>
+      {/* Category Filter Tabs - Only show when NOT from home page with specific category */}
+      {!isFromHomeCategory && (
+        <div className="flex gap-2 overflow-x-auto pb-4 mb-6 scrollbar-hide">
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              onClick={() =>
+                handleCategorySelect(category.id, category.name || "Category")
+              }
+              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors capitalize ${
+                selectedCategory === category.id
+                  ? "bg-blue-500 text-white"
+                  : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+              }`}
+            >
+              {category.name || "Unnamed"}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Search Bar */}
       <div className="flex justify-center mb-6">
