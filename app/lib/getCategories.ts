@@ -10,7 +10,7 @@ export async function getCategories(limit = 10): Promise<ProductCategory[]> {
   const res = await fetch(
     `https://api.escuelajs.co/api/v1/categories?limit=${limit}`,
     {
-      next: { revalidate: 3600 }, // Cache for 1 hour
+      next: { revalidate: 3600 }, 
     },
   );
   if (!res.ok) {
@@ -56,8 +56,10 @@ export async function getProductsByCategory(
       next: { revalidate: 3600 },
     },
   );
+
   if (!res.ok) {
     throw new Error("Failed to fetch products by category");
   }
+
   return await res.json();
 }
