@@ -1,9 +1,22 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useCart } from "@/app/store/cart-context";
+import { useEffect, useState } from "react";
 // import SearchBar from "./SearchBar";
 import NavIcons from "./NavIcons";
 
 const Navbar = () => {
+  const { totalItems } = useCart();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setMounted(true);
+  }, []);
+
+  // On server: show nothing
+  // On client after mount: show cart count
   return (
     <div className="px-4 md:px-8 xl:px-14 bg-white sticky top-0 z-1000">
       {/* Mobile */}
@@ -29,11 +42,16 @@ const Navbar = () => {
           </Link>
         </div>
 
-        <div className="cursor-pointer flex items-center justify-center gap-1">
+        <div
+          className="cursor-pointer flex items-center justify-center gap-1"
+          suppressHydrationWarning
+        >
           <Image src="/cart_icon.svg" alt="" width={33} height={33} />
-          <div className="h-7 w-7 rounded-full bg-green-500 text-white flex justify-center items-center">
-            2
-          </div>
+          {mounted && totalItems > 0 ? (
+            <div className="h-7 w-7 rounded-full bg-green-500 text-white flex justify-center items-center">
+              {totalItems}
+            </div>
+          ) : null}
         </div>
       </div>
 

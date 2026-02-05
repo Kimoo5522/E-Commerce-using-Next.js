@@ -1,14 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCartStore } from "@/app/store/cart-store";
+import { useCart } from "@/app/store/cart-context";
 
 const CartModal = () => {
-  const { items, removeItem } = useCartStore();
+  const { items, removeItem } = useCart();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setMounted(true);
+  }, []);
+
+  // Show nothing on server, show cart on client
+  if (!mounted) {
+    return null;
+  }
 
   const total = items.reduce((sum, item) => {
     return sum + parseFloat(item.price) * item.quantity;

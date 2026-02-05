@@ -1,7 +1,7 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { useCartStore, CartItem } from "@/app/store/cart-store";
+import { useCart, CartItem } from "@/app/store/cart-context";
 import { Product } from "@/app/lib/getProducts";
 
 interface Props {
@@ -11,8 +11,16 @@ interface Props {
 const ProductDetails = ({ product }: Props) => {
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const { items, addItem } = useCartStore();
-  const cartItem = items.find((item) => item.id === product.id.toString());
+  const { items, addItem } = useCart();
+  const [mounted, setMounted] = useState(false);
+  const cartItem = mounted
+    ? items.find((item) => item.id === product.id.toString())
+    : null;
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setMounted(true);
+  }, []);
 
   const stock = 4;
   const handleQuantity = (type: "i" | "d") => {
@@ -86,7 +94,9 @@ const ProductDetails = ({ product }: Props) => {
 
       {/* Text Section */}
       <div className="p-4 md:w-1/2">
-        <h1 className="text-xl font-semibold mb-2 max-sm:mt-8">{product.title}</h1>
+        <h1 className="text-xl font-semibold mb-2 max-sm:mt-8">
+          {product.title}
+        </h1>
         <p className="font-semibold mb-2">${product.price.toString()}</p>
         <div className="flex gap-2 justify-between flex-wrap">
           <div>

@@ -1,9 +1,17 @@
 "use client";
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
+import { useCart, CartItem } from "@/app/store/cart-context";
+import { Product } from "@/app/lib/getProducts";
 
-const Add = () => {
+interface AddProps {
+  product: Product;
+  onAddToCart?: () => void;
+}
+
+const Add = ({ product, onAddToCart }: AddProps) => {
   const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+  const { addItem } = useCart();
 
   const stock = 4;
 
@@ -13,6 +21,29 @@ const Add = () => {
     }
     if (type === "i" && quantity < stock) {
       setQuantity((prev) => prev + 1);
+    }
+  };
+
+  const handleAddToCart = () => {
+    const priceAmount = product.price.toFixed(2);
+
+    const item: CartItem = {
+      id: product.id.toString(),
+      name: product.title,
+      price: priceAmount,
+      imageUrl: product.images[0] || null,
+      quantity: quantity,
+    };
+
+    addItem(item);
+
+    // Show success feedback
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2000);
+
+    // Trigger callback if provided
+    if (onAddToCart) {
+      onAddToCart();
     }
   };
 
@@ -47,8 +78,13 @@ const Add = () => {
         </div>
 
         {/* Right side - Add to Cart button */}
-        <button className="bg-blue-500 text-white rounded-2xl px-6 py-2 cursor-pointer hover:bg-blue-600 transition-colors">
-          Add to Cart
+        <button
+          onClick={handleAddToCart}
+          className={`${
+            added ? "bg-green-500" : "bg-blue-500"
+          } text-white rounded-2xl px-6 py-2 cursor-pointer hover:bg-blue-600 transition-colors`}
+        >
+          {added ? "✓ Added" : "Add to Cart"}
         </button>
       </div>
     </div>

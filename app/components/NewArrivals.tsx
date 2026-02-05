@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useCartStore, CartItem } from "@/app/store/cart-store";
+import { useCart, CartItem } from "@/app/store/cart-context";
 import { Product } from "@/app/lib/getProducts";
 import { useRef, useState } from "react";
 
@@ -10,7 +10,7 @@ interface Props {
 }
 
 const NewArrivals = ({ products }: Props) => {
-  const { addItem } = useCartStore();
+  const { addItem } = useCart();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showArrows] = useState(products.length > 4);
 

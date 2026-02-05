@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
 
 interface User {
   name: string;
@@ -16,49 +22,36 @@ interface AuthContextType {
   register: (user: User) => void;
   logout: () => void;
   initializeAuth: () => void;
+  isLoaded: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Lazy initializer for auth state from localStorage
-const getInitialAuthState = () => {
-  if (typeof window !== "undefined") {
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // Load from localStorage on client-side
+  useEffect(() => {
     const isAuth = localStorage.getItem("isAuthenticated");
     const user = localStorage.getItem("currentUser");
+
     if (isAuth === "true" && user) {
-      return { isAuth: true, user: JSON.parse(user) };
-    }
-  }
-  return { isAuth: false, user: null };
-};
-
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("isAuthenticated") === "true";
-    }
-    return false;
-  });
-  const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    if (typeof window !== "undefined") {
-      const user = localStorage.getItem("currentUser");
-      if (user) {
-        return JSON.parse(user);
-      }
-    }
-    return null;
-  });
-
-  const initializeAuth = () => {
-    if (typeof window !== "undefined") {
-      const isAuth = localStorage.getItem("isAuthenticated");
-      const user = localStorage.getItem("currentUser");
-      if (isAuth === "true" && user) {
+      try {
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         setIsAuthenticated(true);
         setCurrentUser(JSON.parse(user));
+      } catch (e) {
+        console.error("Failed to parse user from localStorage", e);
       }
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setIsLoaded(true);
+  }, []);
+
+  // No-op for backward compatibility
+  const initializeAuth = () => {};
 
   const login = (email: string, password: string): boolean => {
     const users = JSON.parse(localStorage.getItem("users") || "[]");
@@ -101,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         logout,
         initializeAuth,
+        isLoaded,
       }}
     >
       {children}

@@ -18,22 +18,68 @@ export interface Product {
 }
 
 export async function getProducts(limit = 15): Promise<Product[]> {
-  const res = await fetch(
-    `https://api.escuelajs.co/api/v1/products?limit=${limit}`,
-    {
-      next: { revalidate: 3600 }, // Cache for 1 hour, use 0 for no cache during dev
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Failed to fetch products");
+  const maxRetries = 3;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(
+        `https://api.escuelajs.co/api/v1/products?limit=${limit}`,
+        {
+          next: { revalidate: 0 }, // Use 0 for no cache during dev
+        },
+      );
+
+      if (res.ok) {
+        return await res.json();
+      }
+
+      // For errors, retry after a short delay
+      if (attempt < maxRetries) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    } catch (error) {
+      // Network error - retry after delay
+      if (attempt < maxRetries) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    }
   }
-  return await res.json();
+
+  throw new Error("Failed to fetch products");
 }
 
-export async function getProductById(id: number): Promise<Product> {
-  const res = await fetch(`https://api.escuelajs.co/api/v1/products/${id}`);
-  if (!res.ok) {
-    throw new Error("Failed to fetch product");
+export async function getProductById(id: number): Promise<Product | null> {
+  const maxRetries = 3;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(
+        `https://api.escuelajs.co/api/v1/products/${id}`,
+        {
+          next: { revalidate: 0 },
+        },
+      );
+
+      if (res.ok) {
+        return await res.json();
+      }
+
+      // If 404, product truly doesn't exist
+      if (res.status === 404) {
+        return null;
+      }
+
+      // For other errors, retry after a short delay
+      if (attempt < maxRetries) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    } catch (error) {
+      // Network error - retry after delay
+      if (attempt < maxRetries) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    }
   }
-  return await res.json();
+
+  return null;
 }
